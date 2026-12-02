@@ -101,6 +101,29 @@ class GradeManagerTest {
     }
 
     @Test
+    void singleStudentIsBothTopAndBottom() {
+        Student only = manager.addStudent("Asha");
+        only.addScore(72);
+
+        assertSame(only, manager.topStudent().get());
+        assertSame(only, manager.bottomStudent().get());
+        assertEquals(72.0, manager.highestScore().get().score());
+        assertEquals(72.0, manager.lowestScore().get().score());
+        assertEquals(72.0, manager.classAverage().getAsDouble(), 1e-9);
+    }
+
+    @Test
+    void studentsWithoutScoresGiveNoStatistics() {
+        manager.addStudent("Asha");
+        manager.addStudent("Ravi");
+
+        assertTrue(manager.classAverage().isEmpty());
+        assertTrue(manager.highestScore().isEmpty());
+        assertTrue(manager.topStudent().isEmpty());
+        assertEquals(2, manager.rankedByAverage().size());
+    }
+
+    @Test
     void studentListIsReadOnly() {
         manager.addStudent("Asha");
         assertThrows(UnsupportedOperationException.class,

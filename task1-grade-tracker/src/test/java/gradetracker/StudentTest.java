@@ -30,6 +30,27 @@ class StudentTest {
     }
 
     @Test
+    void singleScoreIsAverageHighestAndLowest() {
+        Student s = new Student(1, "Asha");
+        s.addScore(88.5);
+
+        assertEquals(88.5, s.average().getAsDouble());
+        assertEquals(88.5, s.highest().getAsDouble());
+        assertEquals(88.5, s.lowest().getAsDouble());
+    }
+
+    @Test
+    void removingLastScoreClearsStatistics() {
+        Student s = new Student(1, "Asha");
+        s.addScore(50);
+        s.removeScore(0);
+
+        assertFalse(s.hasScores());
+        assertTrue(s.average().isEmpty());
+        assertEquals("-", s.letterGrade());
+    }
+
+    @Test
     void rejectsScoresOutsideRange() {
         Student s = new Student(1, "Asha");
         assertThrows(IllegalArgumentException.class, () -> s.addScore(-1));

@@ -43,8 +43,10 @@ public class TradingService {
             throw new InsufficientFundsException(cost, user.getCash());
         }
         user.withdraw(cost);
-        return user.getPortfolio().recordBuy(stock.getSymbol(), quantity, stock.getPrice(),
+        Transaction tx = user.getPortfolio().recordBuy(stock.getSymbol(), quantity, stock.getPrice(),
                 market.getDay(), now());
+        user.recordSnapshot(market);
+        return tx;
     }
 
     /**
@@ -64,7 +66,19 @@ public class TradingService {
         Transaction tx = user.getPortfolio().recordSell(stock.getSymbol(), quantity, stock.getPrice(),
                 market.getDay(), now());
         user.deposit(tx.total());
+        user.recordSnapshot(market);
         return tx;
+    }
+
+    /** Moves the market forward the given number of days, recording the user's value each day. */
+    public void advanceDays(User user, int days) {
+        if (days < 0) {
+            throw new IllegalArgumentException("Days cannot be negative");
+        }
+        for (int i = 0; i < days; i++) {
+            market.nextDay();
+            user.recordSnapshot(market);
+        }
     }
 
     /** The most whole shares of a stock the user can afford right now. */

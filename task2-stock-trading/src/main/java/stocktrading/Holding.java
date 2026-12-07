@@ -52,6 +52,16 @@ public class Holding {
         return Money.times(currentPrice, quantity);
     }
 
+    /** Profit or loss if the shares were sold at the given price. */
+    public BigDecimal unrealizedProfit(BigDecimal currentPrice) {
+        return marketValue(currentPrice).subtract(getCostBasis());
+    }
+
+    /** Unrealized profit or loss as a percentage of the cost basis. */
+    public BigDecimal unrealizedPercent(BigDecimal currentPrice) {
+        return Money.percent(unrealizedProfit(currentPrice), getCostBasis());
+    }
+
     /** Adds shares bought at the given price and updates the weighted average cost. */
     void add(int shares, BigDecimal price) {
         if (shares <= 0) {

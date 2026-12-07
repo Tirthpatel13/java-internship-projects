@@ -16,6 +16,7 @@ public class Portfolio {
 
     private final Map<String, Holding> holdings = new TreeMap<>();
     private final List<Transaction> transactions = new ArrayList<>();
+    private BigDecimal realizedProfit = Money.ZERO;
 
     public Optional<Holding> getHolding(String symbol) {
         return Optional.ofNullable(holdings.get(normalise(symbol)));
@@ -39,6 +40,41 @@ public class Portfolio {
         return Collections.unmodifiableList(transactions);
     }
 
+    /** Profit or loss locked in by all sales so far (sale price minus average cost). */
+    public BigDecimal getRealizedProfit() {
+        return realizedProfit;
+    }
+
+    /** Market value of all holdings at current market prices. */
+    public BigDecimal marketValue(Market market) {
+        BigDecimal total = Money.ZERO;
+        for (Holding h : holdings.values()) {
+            total = total.add(h.marketValue(currentPrice(h, market)));
+        }
+        return Money.round(total);
+    }
+
+    /** What was paid for all shares currently held. */
+    public BigDecimal costBasis() {
+        BigDecimal total = Money.ZERO;
+        for (Holding h : holdings.values()) {
+            total = total.add(h.getCostBasis());
+        }
+        return Money.round(total);
+    }
+
+    /** Profit or loss on shares still held, at current market prices. */
+    public BigDecimal unrealizedProfit(Market market) {
+        return marketValue(market).subtract(costBasis());
+    }
+
+    /** Current price of a holding's stock; falls back to its average cost if delisted. */
+    static BigDecimal currentPrice(Holding holding, Market market) {
+        return market.getStock(holding.getSymbol())
+                .map(Stock::getPrice)
+                .orElse(Money.round(holding.getAverageCost()));
+    }
+
     /** Adds shares and logs a BUY transaction. Cash is handled by the caller. */
     Transaction recordBuy(String symbol, int quantity, BigDecimal price, int day, LocalDateTime time) {
         Transaction tx = new Transaction(nextId(), TransactionType.BUY, symbol, quantity, price, day, time);
@@ -59,6 +95,8 @@ public class Portfolio {
             throw new IllegalArgumentException("Not enough shares of " + normalise(symbol) + " to sell");
         }
         Transaction tx = new Transaction(nextId(), TransactionType.SELL, symbol, quantity, price, day, time);
+        BigDecimal profit = tx.total().subtract(Money.times(holding.getAverageCost(), quantity));
+        realizedProfit = Money.round(realizedProfit.add(profit));
         holding.remove(quantity);
         if (holding.getQuantity() == 0) {
             holdings.remove(tx.symbol());

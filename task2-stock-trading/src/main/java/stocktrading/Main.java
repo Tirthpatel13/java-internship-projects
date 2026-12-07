@@ -1,23 +1,49 @@
 package stocktrading;
 
+import java.nio.file.Path;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Scanner;
 
 /**
  * Entry point for the Stock Trading Platform (Task 2).
+ *
+ * <p>Data is saved in a "data" folder in the current directory. Pass a different
+ * folder as the first argument to use another location.
  */
 public class Main {
 
     static final String STARTING_CASH = "100000";
 
     public static void main(String[] args) {
+        FileStorage storage = new FileStorage(Path.of(args.length > 0 ? args[0] : "data"));
         try (Scanner scanner = new Scanner(System.in)) {
             System.out.println("=====================================");
             System.out.println("     STOCK TRADING PLATFORM");
             System.out.println("=====================================");
-            Market market = Market.withSampleStocks(new Random());
-            User user = new User(askName(scanner), Money.of(STARTING_CASH));
-            new ConsoleApp(new TradingService(market), user, scanner, System.out).run();
+
+            Optional<FileStorage.SavedSession> saved = loadSaved(storage);
+            Market market;
+            User user;
+            if (saved.isPresent()) {
+                market = saved.get().market();
+                user = saved.get().user();
+                System.out.println("Loaded your saved session (market day " + market.getDay() + ").");
+            } else {
+                market = Market.withSampleStocks(new Random());
+                user = new User(askName(scanner), Money.of(STARTING_CASH));
+            }
+            new ConsoleApp(new TradingService(market), user, scanner, System.out, storage).run();
+        }
+    }
+
+    private static Optional<FileStorage.SavedSession> loadSaved(FileStorage storage) {
+        try {
+            return storage.load(new Random());
+        } catch (StorageException e) {
+            System.out.println(e.getMessage());
+            System.out.println("Starting a new session instead. Saving will replace the damaged files.");
+            return Optional.empty();
         }
     }
 

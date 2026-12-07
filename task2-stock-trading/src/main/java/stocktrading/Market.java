@@ -60,6 +60,14 @@ public class Market {
         return day;
     }
 
+    /** Sets the day counter when loading a saved market. */
+    void restoreDay(int savedDay) {
+        if (savedDay < 0) {
+            throw new IllegalArgumentException("Day cannot be negative");
+        }
+        this.day = savedDay;
+    }
+
     /** Advances the market by one trading day and updates every price. */
     public void nextDay() {
         for (Stock stock : stocks.values()) {

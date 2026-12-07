@@ -21,13 +21,20 @@ public class ConsoleApp {
     private final User user;
     private final Scanner in;
     private final PrintStream out;
+    /** Where to save the session; null means saving is turned off. */
+    private final FileStorage storage;
 
     public ConsoleApp(TradingService service, User user, Scanner in, PrintStream out) {
+        this(service, user, in, out, null);
+    }
+
+    public ConsoleApp(TradingService service, User user, Scanner in, PrintStream out, FileStorage storage) {
         this.service = service;
         this.market = service.getMarket();
         this.user = user;
         this.in = in;
         this.out = out;
+        this.storage = storage;
     }
 
     public void run() {
@@ -40,14 +47,26 @@ public class ConsoleApp {
             while (running) {
                 out.println();
                 printMenu();
-                int choice = readInt("Choose an option: ", 0, 9);
+                int choice = readInt("Choose an option: ", 0, storage == null ? 9 : 10);
                 out.println();
                 running = handle(choice);
             }
         } catch (InputClosedException e) {
             out.println();
         }
+        if (storage != null) {
+            save();
+        }
         out.println("Goodbye!");
+    }
+
+    private void save() {
+        try {
+            storage.save(market, user);
+            out.println("Saved to " + storage.getFolder().toAbsolutePath() + ".");
+        } catch (StorageException e) {
+            out.println(e.getMessage());
+        }
     }
 
     private void printMenu() {
@@ -61,7 +80,12 @@ public class ConsoleApp {
         out.println("7. Portfolio performance");
         out.println("8. Next trading day");
         out.println("9. Skip several days");
-        out.println("0. Exit");
+        if (storage != null) {
+            out.println("10. Save");
+            out.println("0. Save and exit");
+        } else {
+            out.println("0. Exit");
+        }
     }
 
     private boolean handle(int choice) {
@@ -75,6 +99,7 @@ public class ConsoleApp {
             case 7 -> out.print(ReportPrinter.performance(user, market, HISTORY_DAYS));
             case 8 -> advance(1);
             case 9 -> advance(readInt("How many days (1-365)? ", 1, 365));
+            case 10 -> save();
             case 0 -> {
                 return false;
             }

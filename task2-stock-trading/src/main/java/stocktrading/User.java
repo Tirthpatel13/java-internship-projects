@@ -81,6 +81,16 @@ public class User {
         return snapshot;
     }
 
+    /** Restores cash and history when loading from a file. */
+    void restore(BigDecimal savedCash, List<PortfolioSnapshot> savedSnapshots) {
+        if (savedCash == null || savedCash.signum() < 0) {
+            throw new IllegalArgumentException("Cash cannot be negative");
+        }
+        cash = Money.round(savedCash);
+        snapshots.clear();
+        snapshots.addAll(savedSnapshots);
+    }
+
     // ---------- cash ----------
 
     void withdraw(BigDecimal amount) {

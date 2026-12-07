@@ -105,6 +105,17 @@ public class Portfolio {
         return tx;
     }
 
+    /** Replaces the contents with saved data when loading from a file. */
+    void restore(List<Holding> savedHoldings, List<Transaction> savedTransactions, BigDecimal savedRealizedProfit) {
+        holdings.clear();
+        for (Holding h : savedHoldings) {
+            holdings.put(h.getSymbol(), h);
+        }
+        transactions.clear();
+        transactions.addAll(savedTransactions);
+        realizedProfit = Money.round(savedRealizedProfit);
+    }
+
     private int nextId() {
         return transactions.size() + 1;
     }

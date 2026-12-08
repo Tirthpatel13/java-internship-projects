@@ -12,6 +12,7 @@ public class ConsoleApp {
 
     /** Thrown when the input stream ends, so the app can exit cleanly. */
     private static class InputClosedException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 
     private static final int HISTORY_DAYS = 15;

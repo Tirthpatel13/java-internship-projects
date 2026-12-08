@@ -2,6 +2,7 @@ package stocktrading;
 
 /** Thrown when a user tries to sell more shares than they own. */
 public class InsufficientSharesException extends TradingException {
+    private static final long serialVersionUID = 1L;
 
     /** Number of shares the user tried to sell. */
     private final int requested;

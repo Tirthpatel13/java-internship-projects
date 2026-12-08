@@ -25,7 +25,7 @@ public class Student {
             throw new IllegalArgumentException("Student id must be positive");
         }
         this.id = id;
-        setName(name);
+        this.name = validName(name);
     }
 
     /** Unique id assigned by the grade manager. */
@@ -40,10 +40,14 @@ public class Student {
 
     /** Renames the student; the name cannot be blank. */
     public void setName(String name) {
+        this.name = validName(name);
+    }
+
+    private static String validName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Student name cannot be empty");
         }
-        this.name = name.trim();
+        return name.trim();
     }
 
     /** Returns a read-only view of the scores, in the order they were added. */

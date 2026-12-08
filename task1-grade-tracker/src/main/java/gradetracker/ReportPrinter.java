@@ -59,8 +59,11 @@ public final class ReportPrinter {
                 "  Lowest score    : %.2f by %s%n", e.score(), e.student().getName())));
         manager.topStudent().ifPresent(s -> sb.append(String.format(Locale.US,
                 "  Top student     : %s (avg %.2f)%n", s.getName(), s.average().getAsDouble())));
-        manager.bottomStudent().ifPresent(s -> sb.append(String.format(Locale.US,
-                "  Needs support   : %s (avg %.2f)%n", s.getName(), s.average().getAsDouble())));
+        // Only meaningful when there is someone to compare against.
+        manager.bottomStudent()
+                .filter(s -> manager.topStudent().orElse(null) != s)
+                .ifPresent(s -> sb.append(String.format(Locale.US,
+                        "  Needs support   : %s (avg %.2f)%n", s.getName(), s.average().getAsDouble())));
         return sb.toString();
     }
 

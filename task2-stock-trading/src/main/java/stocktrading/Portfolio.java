@@ -18,6 +18,11 @@ public class Portfolio {
     private final List<Transaction> transactions = new ArrayList<>();
     private BigDecimal realizedProfit = Money.ZERO;
 
+    /** Creates an empty portfolio with no holdings or transactions. */
+    public Portfolio() {
+    }
+
+    /** The holding for a symbol (any case), if any shares are owned. */
     public Optional<Holding> getHolding(String symbol) {
         return Optional.ofNullable(holdings.get(normalise(symbol)));
     }
@@ -27,10 +32,12 @@ public class Portfolio {
         return List.copyOf(holdings.values());
     }
 
+    /** Number of shares owned of a symbol, or 0. */
     public int quantityOf(String symbol) {
         return getHolding(symbol).map(Holding::getQuantity).orElse(0);
     }
 
+    /** True when no shares are owned. */
     public boolean isEmpty() {
         return holdings.isEmpty();
     }

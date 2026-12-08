@@ -23,6 +23,7 @@ public class Market {
     private final Random random;
     private int day = 0;
 
+    /** Creates an empty market; {@code random} drives the price moves (pass a seed for repeatable runs). */
     public Market(Random random) {
         this.random = random;
     }
@@ -36,6 +37,7 @@ public class Market {
         return market;
     }
 
+    /** Lists a stock on the market; each symbol can only be listed once. */
     public void addStock(Stock stock) {
         if (stocks.containsKey(stock.getSymbol())) {
             throw new IllegalArgumentException("Stock " + stock.getSymbol() + " is already listed");
@@ -51,6 +53,7 @@ public class Market {
         return Optional.ofNullable(stocks.get(symbol.trim().toUpperCase()));
     }
 
+    /** All listed stocks in the order they were added (read-only). */
     public List<Stock> getStocks() {
         return Collections.unmodifiableList(new ArrayList<>(stocks.values()));
     }

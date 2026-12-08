@@ -15,6 +15,7 @@ public class Holding {
     private int quantity;
     private BigDecimal averageCost;
 
+    /** Creates a holding of a positive number of shares bought at the given average cost. */
     public Holding(String symbol, int quantity, BigDecimal averageCost) {
         if (symbol == null || symbol.isBlank()) {
             throw new IllegalArgumentException("Symbol cannot be empty");
@@ -30,14 +31,17 @@ public class Holding {
         this.averageCost = averageCost.setScale(COST_SCALE, RoundingMode.HALF_UP);
     }
 
+    /** Ticker symbol of the stock held. */
     public String getSymbol() {
         return symbol;
     }
 
+    /** Number of shares held. */
     public int getQuantity() {
         return quantity;
     }
 
+    /** Weighted average price paid per share (4 decimal places). */
     public BigDecimal getAverageCost() {
         return averageCost;
     }

@@ -15,6 +15,11 @@ public class Main {
 
     static final String STARTING_CASH = "100000";
 
+    private Main() {
+        // entry point only, not instantiated
+    }
+
+    /** Loads the saved session (or starts a new one) and runs the console app. */
     public static void main(String[] args) {
         FileStorage storage = new FileStorage(Path.of(args.length > 0 ? args[0] : "data"));
         try (Scanner scanner = new Scanner(System.in)) {
@@ -42,7 +47,14 @@ public class Main {
             return storage.load(new Random());
         } catch (StorageException e) {
             System.out.println(e.getMessage());
-            System.out.println("Starting a new session instead. Saving will replace the damaged files.");
+            try {
+                for (Path backup : storage.backupDamagedFiles()) {
+                    System.out.println("The damaged file was kept as " + backup.toAbsolutePath());
+                }
+            } catch (StorageException backupError) {
+                System.out.println(backupError.getMessage());
+            }
+            System.out.println("Starting a new session.");
             return Optional.empty();
         }
     }

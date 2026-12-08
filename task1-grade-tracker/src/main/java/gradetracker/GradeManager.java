@@ -19,6 +19,11 @@ public class GradeManager {
     private final ArrayList<Student> students = new ArrayList<>();
     private int nextId = 1;
 
+    /** Creates an empty class with no students. */
+    public GradeManager() {
+    }
+
+    /** Adds a new student with the next free id and returns it. */
     public Student addStudent(String name) {
         Student student = new Student(nextId, name);
         students.add(student);
@@ -26,6 +31,7 @@ public class GradeManager {
         return student;
     }
 
+    /** Finds the student with the given id, if there is one. */
     public Optional<Student> findById(int id) {
         for (Student s : students) {
             if (s.getId() == id) {
@@ -47,18 +53,22 @@ public class GradeManager {
         return matches;
     }
 
+    /** Removes the student with the given id; returns false if no such student exists. */
     public boolean removeStudent(int id) {
         return students.removeIf(s -> s.getId() == id);
     }
 
+    /** All students in the order they were added (read-only). */
     public List<Student> getStudents() {
         return Collections.unmodifiableList(students);
     }
 
+    /** Number of students in the class. */
     public int getStudentCount() {
         return students.size();
     }
 
+    /** True when no students have been added. */
     public boolean isEmpty() {
         return students.isEmpty();
     }

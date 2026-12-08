@@ -11,6 +11,7 @@ import java.math.BigDecimal;
  */
 public record PortfolioSnapshot(int day, BigDecimal cash, BigDecimal holdingsValue) {
 
+    /** Validates the day and rounds both amounts to 2 decimals. */
     public PortfolioSnapshot {
         if (day < 0) {
             throw new IllegalArgumentException("Day cannot be negative");

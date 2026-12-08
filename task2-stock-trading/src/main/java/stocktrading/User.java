@@ -16,6 +16,7 @@ public class User {
     private final Portfolio portfolio = new Portfolio();
     private final List<PortfolioSnapshot> snapshots = new ArrayList<>();
 
+    /** Creates a user with an empty portfolio and the given starting cash. */
     public User(String name, BigDecimal initialCash) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name cannot be empty");
@@ -28,6 +29,7 @@ public class User {
         this.cash = this.initialCash;
     }
 
+    /** The user's name. */
     public String getName() {
         return name;
     }
@@ -37,10 +39,12 @@ public class User {
         return initialCash;
     }
 
+    /** Cash currently available to spend. */
     public BigDecimal getCash() {
         return cash;
     }
 
+    /** The user's holdings and transaction history. */
     public Portfolio getPortfolio() {
         return portfolio;
     }

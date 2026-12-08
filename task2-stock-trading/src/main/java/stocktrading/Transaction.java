@@ -18,6 +18,7 @@ import java.util.Objects;
 public record Transaction(int id, TransactionType type, String symbol, int quantity,
                           BigDecimal price, int day, LocalDateTime timestamp) {
 
+    /** Validates the fields, upper-cases the symbol and rounds the price to 2 decimals. */
     public Transaction {
         if (id <= 0) {
             throw new IllegalArgumentException("Transaction id must be positive");

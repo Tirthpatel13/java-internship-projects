@@ -12,6 +12,7 @@ public class ConsoleApp {
 
     /** Thrown when the input stream ends, so the app can exit cleanly. */
     private static class InputClosedException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 
     private static final int HISTORY_DAYS = 15;
@@ -24,10 +25,12 @@ public class ConsoleApp {
     /** Where to save the session; null means saving is turned off. */
     private final FileStorage storage;
 
+    /** Creates the app without saving (used by tests). */
     public ConsoleApp(TradingService service, User user, Scanner in, PrintStream out) {
         this(service, user, in, out, null);
     }
 
+    /** Creates the app; when {@code storage} is not null the session can be saved and is saved on exit. */
     public ConsoleApp(TradingService service, User user, Scanner in, PrintStream out, FileStorage storage) {
         this.service = service;
         this.market = service.getMarket();
@@ -37,6 +40,7 @@ public class ConsoleApp {
         this.storage = storage;
     }
 
+    /** Shows the menu repeatedly until the user exits or the input ends. */
     public void run() {
         out.println("Welcome, " + user.getName() + "! Cash available: " + Money.format(user.getCash()));
         if (user.getSnapshots().isEmpty()) {

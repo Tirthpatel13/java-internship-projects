@@ -14,6 +14,7 @@ public class TradingService {
     private final Market market;
     private final Clock clock;
 
+    /** Trades on the given market, timestamping transactions with the system clock. */
     public TradingService(Market market) {
         this(market, Clock.systemDefaultZone());
     }
@@ -24,6 +25,7 @@ public class TradingService {
         this.clock = clock;
     }
 
+    /** The market this service trades on. */
     public Market getMarket() {
         return market;
     }

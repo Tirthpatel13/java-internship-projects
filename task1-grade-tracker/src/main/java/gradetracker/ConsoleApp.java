@@ -2,6 +2,7 @@ package gradetracker;
 
 import java.io.PrintStream;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -12,18 +13,21 @@ public class ConsoleApp {
 
     /** Thrown when the input stream ends, so the app can exit cleanly. */
     private static class InputClosedException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 
     private final GradeManager manager;
     private final Scanner in;
     private final PrintStream out;
 
+    /** Creates the app around a grade manager, reading from {@code in} and writing to {@code out}. */
     public ConsoleApp(GradeManager manager, Scanner in, PrintStream out) {
         this.manager = manager;
         this.in = in;
         this.out = out;
     }
 
+    /** Shows the menu repeatedly until the user exits or the input ends. */
     public void run() {
         out.println("==============================");
         out.println("   STUDENT GRADE TRACKER");
@@ -122,13 +126,13 @@ public class ConsoleApp {
         String action = readLine("Type a new score, or 'd' to delete it: ").trim();
         if (action.equalsIgnoreCase("d")) {
             double removed = s.removeScore(position - 1);
-            out.println("Deleted score " + removed + ".");
+            out.println(String.format(Locale.US, "Deleted score %.2f.", removed));
             return;
         }
         Double score = parseScore(action);
         if (score != null) {
             s.updateScore(position - 1, score);
-            out.println("Score " + position + " updated to " + score + ".");
+            out.println(String.format(Locale.US, "Score %d updated to %.2f.", position, score));
         }
     }
 

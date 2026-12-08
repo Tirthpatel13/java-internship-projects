@@ -9,16 +9,20 @@ import java.util.Locale;
  */
 public final class Money {
 
+    /** Number of decimal places used for money. */
     public static final int SCALE = 2;
+    /** Zero with 2 decimal places. */
     public static final BigDecimal ZERO = BigDecimal.ZERO.setScale(SCALE);
 
     private Money() {
     }
 
+    /** Parses an amount such as "1520.5" and rounds it to 2 decimals. */
     public static BigDecimal of(String amount) {
         return round(new BigDecimal(amount));
     }
 
+    /** Rounds an amount to 2 decimals, half up. */
     public static BigDecimal round(BigDecimal amount) {
         return amount.setScale(SCALE, RoundingMode.HALF_UP);
     }

@@ -11,6 +11,7 @@ public final class SampleData {
     private SampleData() {
     }
 
+    /** A fresh list of the 10 sample stocks at their starting prices. */
     public static List<Stock> stocks() {
         return List.of(
                 new Stock("NOVA", "Nova Technologies", "Technology", new BigDecimal("1520.00"), 0.035),

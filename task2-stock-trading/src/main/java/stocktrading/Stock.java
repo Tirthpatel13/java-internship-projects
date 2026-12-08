@@ -19,6 +19,7 @@ public class Stock {
     private final double volatility;
     private final List<BigDecimal> priceHistory = new ArrayList<>();
 
+    /** Lists a stock at its starting price; {@code volatility} is the largest daily move as a fraction (0.03 = 3%). */
     public Stock(String symbol, String name, String sector, BigDecimal initialPrice, double volatility) {
         if (symbol == null || symbol.isBlank()) {
             throw new IllegalArgumentException("Symbol cannot be empty");
@@ -36,18 +37,22 @@ public class Stock {
         priceHistory.add(validPrice(initialPrice));
     }
 
+    /** Ticker symbol in upper case, e.g. NOVA. */
     public String getSymbol() {
         return symbol;
     }
 
+    /** Company name. */
     public String getName() {
         return name;
     }
 
+    /** Industry sector, e.g. Technology. */
     public String getSector() {
         return sector;
     }
 
+    /** Largest daily price move as a fraction, e.g. 0.03 for 3%. */
     public double getVolatility() {
         return volatility;
     }
@@ -81,10 +86,12 @@ public class Stock {
         return Collections.unmodifiableList(priceHistory);
     }
 
+    /** Highest price in the stock's history. */
     public BigDecimal getHighestPrice() {
         return Collections.max(priceHistory);
     }
 
+    /** Lowest price in the stock's history. */
     public BigDecimal getLowestPrice() {
         return Collections.min(priceHistory);
     }

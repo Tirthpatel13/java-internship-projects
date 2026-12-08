@@ -10,13 +10,16 @@ import java.util.OptionalDouble;
  */
 public class Student {
 
+    /** Lowest allowed score. */
     public static final double MIN_SCORE = 0.0;
+    /** Highest allowed score. */
     public static final double MAX_SCORE = 100.0;
 
     private final int id;
     private String name;
     private final ArrayList<Double> scores = new ArrayList<>();
 
+    /** Creates a student with no scores; the id must be positive and the name not blank. */
     public Student(int id, String name) {
         if (id <= 0) {
             throw new IllegalArgumentException("Student id must be positive");
@@ -25,14 +28,17 @@ public class Student {
         setName(name);
     }
 
+    /** Unique id assigned by the grade manager. */
     public int getId() {
         return id;
     }
 
+    /** The student's name, without leading or trailing spaces. */
     public String getName() {
         return name;
     }
 
+    /** Renames the student; the name cannot be blank. */
     public void setName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Student name cannot be empty");
@@ -45,14 +51,17 @@ public class Student {
         return Collections.unmodifiableList(scores);
     }
 
+    /** Number of scores recorded. */
     public int getScoreCount() {
         return scores.size();
     }
 
+    /** True if at least one score has been recorded. */
     public boolean hasScores() {
         return !scores.isEmpty();
     }
 
+    /** Adds a score between 0 and 100. */
     public void addScore(double score) {
         validateScore(score);
         scores.add(score);
@@ -79,14 +88,17 @@ public class Student {
         return scores.remove(index);
     }
 
+    /** Average score, or empty if there are no scores. */
     public OptionalDouble average() {
         return scores.stream().mapToDouble(Double::doubleValue).average();
     }
 
+    /** Highest score, or empty if there are no scores. */
     public OptionalDouble highest() {
         return scores.stream().mapToDouble(Double::doubleValue).max();
     }
 
+    /** Lowest score, or empty if there are no scores. */
     public OptionalDouble lowest() {
         return scores.stream().mapToDouble(Double::doubleValue).min();
     }
@@ -97,6 +109,7 @@ public class Student {
         return avg.isPresent() ? Grades.letterFor(avg.getAsDouble()) : "-";
     }
 
+    /** True if the score is a number from 0 to 100. */
     public static boolean isValidScore(double score) {
         return !Double.isNaN(score) && score >= MIN_SCORE && score <= MAX_SCORE;
     }

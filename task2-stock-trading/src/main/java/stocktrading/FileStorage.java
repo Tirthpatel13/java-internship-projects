@@ -39,10 +39,12 @@ public class FileStorage {
 
     private final Path folder;
 
+    /** Uses the given folder for the data files; it is created on first save. */
     public FileStorage(Path folder) {
         this.folder = folder;
     }
 
+    /** The folder the data files are stored in. */
     public Path getFolder() {
         return folder;
     }
@@ -52,6 +54,7 @@ public class FileStorage {
         return Files.exists(folder.resolve(MARKET_FILE)) && Files.exists(folder.resolve(ACCOUNT_FILE));
     }
 
+    /** Writes the market and the user's account to the data folder, replacing any previous save. */
     public void save(Market market, User user) {
         try {
             Files.createDirectories(folder);

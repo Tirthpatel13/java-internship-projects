@@ -15,6 +15,11 @@ public class Main {
 
     static final String STARTING_CASH = "100000";
 
+    private Main() {
+        // entry point only, not instantiated
+    }
+
+    /** Loads the saved session (or starts a new one) and runs the console app. */
     public static void main(String[] args) {
         FileStorage storage = new FileStorage(Path.of(args.length > 0 ? args[0] : "data"));
         try (Scanner scanner = new Scanner(System.in)) {

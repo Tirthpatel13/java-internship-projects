@@ -19,12 +19,14 @@ public class ConsoleApp {
     private final Scanner in;
     private final PrintStream out;
 
+    /** Creates the app around a grade manager, reading from {@code in} and writing to {@code out}. */
     public ConsoleApp(GradeManager manager, Scanner in, PrintStream out) {
         this.manager = manager;
         this.in = in;
         this.out = out;
     }
 
+    /** Shows the menu repeatedly until the user exits or the input ends. */
     public void run() {
         out.println("==============================");
         out.println("   STUDENT GRADE TRACKER");

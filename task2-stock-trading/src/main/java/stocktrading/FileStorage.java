@@ -134,12 +134,19 @@ public class FileStorage {
     private static Market parseMarket(List<String> lines, Random random) {
         Market market = new Market(random);
         Integer day = null;
-        for (String line : records(lines)) {
-            String[] f = split(line);
-            switch (f[0]) {
-                case "DAY" -> day = Integer.parseInt(f[1]);
-                case "STOCK" -> market.addStock(parseStock(f));
-                default -> throw new IllegalArgumentException("unknown record '" + f[0] + "' in " + MARKET_FILE);
+        for (Line line : records(lines)) {
+            String[] f = split(line.text());
+            try {
+                switch (f[0]) {
+                    case "DAY" -> {
+                        expectFields(f, 2);
+                        day = Integer.parseInt(f[1]);
+                    }
+                    case "STOCK" -> market.addStock(parseStock(f));
+                    default -> throw new IllegalArgumentException("unknown record '" + f[0] + "'");
+                }
+            } catch (RuntimeException e) {
+                throw lineError(MARKET_FILE, line, e);
             }
         }
         if (day == null || market.getStocks().isEmpty()) {
@@ -167,31 +174,35 @@ public class FileStorage {
         List<Transaction> transactions = new ArrayList<>();
         List<PortfolioSnapshot> snapshots = new ArrayList<>();
 
-        for (String line : records(lines)) {
-            String[] f = split(line);
-            switch (f[0]) {
-                case "USER" -> {
-                    expectFields(f, 5);
-                    user = new User(f[1], new BigDecimal(f[2]));
-                    cash = new BigDecimal(f[3]);
-                    realized = new BigDecimal(f[4]);
+        for (Line line : records(lines)) {
+            String[] f = split(line.text());
+            try {
+                switch (f[0]) {
+                    case "USER" -> {
+                        expectFields(f, 5);
+                        user = new User(f[1], new BigDecimal(f[2]));
+                        cash = new BigDecimal(f[3]);
+                        realized = new BigDecimal(f[4]);
+                    }
+                    case "HOLDING" -> {
+                        expectFields(f, 4);
+                        holdings.add(new Holding(f[1], Integer.parseInt(f[2]), new BigDecimal(f[3])));
+                    }
+                    case "TX" -> {
+                        expectFields(f, 8);
+                        transactions.add(new Transaction(Integer.parseInt(f[1]), TransactionType.valueOf(f[2]),
+                                f[3], Integer.parseInt(f[4]), new BigDecimal(f[5]), Integer.parseInt(f[6]),
+                                LocalDateTime.parse(f[7])));
+                    }
+                    case "SNAP" -> {
+                        expectFields(f, 4);
+                        snapshots.add(new PortfolioSnapshot(Integer.parseInt(f[1]), new BigDecimal(f[2]),
+                                new BigDecimal(f[3])));
+                    }
+                    default -> throw new IllegalArgumentException("unknown record '" + f[0] + "'");
                 }
-                case "HOLDING" -> {
-                    expectFields(f, 4);
-                    holdings.add(new Holding(f[1], Integer.parseInt(f[2]), new BigDecimal(f[3])));
-                }
-                case "TX" -> {
-                    expectFields(f, 8);
-                    transactions.add(new Transaction(Integer.parseInt(f[1]), TransactionType.valueOf(f[2]), f[3],
-                            Integer.parseInt(f[4]), new BigDecimal(f[5]), Integer.parseInt(f[6]),
-                            LocalDateTime.parse(f[7])));
-                }
-                case "SNAP" -> {
-                    expectFields(f, 4);
-                    snapshots.add(new PortfolioSnapshot(Integer.parseInt(f[1]), new BigDecimal(f[2]),
-                            new BigDecimal(f[3])));
-                }
-                default -> throw new IllegalArgumentException("unknown record '" + f[0] + "' in " + ACCOUNT_FILE);
+            } catch (RuntimeException e) {
+                throw lineError(ACCOUNT_FILE, line, e);
             }
         }
         if (user == null) {
@@ -202,16 +213,48 @@ public class FileStorage {
         return user;
     }
 
+    /** A line of a data file with its 1-based line number, for error messages. */
+    private record Line(int number, String text) {
+    }
+
     /** Non-empty lines that are not comments. */
-    private static List<String> records(List<String> lines) {
-        List<String> result = new ArrayList<>();
-        for (String line : lines) {
-            String trimmed = line.strip();
+    private static List<Line> records(List<String> lines) {
+        List<Line> result = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i++) {
+            String trimmed = lines.get(i).strip();
             if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
-                result.add(trimmed);
+                result.add(new Line(i + 1, trimmed));
             }
         }
         return result;
+    }
+
+    private static IllegalArgumentException lineError(String file, Line line, RuntimeException cause) {
+        String reason = cause instanceof NumberFormatException
+                ? "a number was expected but found " + cause.getMessage().replace("For input string: ", "")
+                : cause.getMessage();
+        return new IllegalArgumentException(file + " line " + line.number() + ": " + reason, cause);
+    }
+
+    /**
+     * Renames damaged save files to *.bak so that starting a new session does not
+     * overwrite them. Returns the backup paths that were created.
+     */
+    public List<Path> backupDamagedFiles() {
+        List<Path> backups = new ArrayList<>();
+        for (String name : List.of(MARKET_FILE, ACCOUNT_FILE)) {
+            Path file = folder.resolve(name);
+            if (Files.exists(file)) {
+                Path backup = folder.resolve(name + ".bak");
+                try {
+                    Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING);
+                    backups.add(backup);
+                } catch (IOException e) {
+                    throw new StorageException("Could not back up " + file + ": " + e.getMessage(), e);
+                }
+            }
+        }
+        return backups;
     }
 
     private static void expectFields(String[] fields, int count) {

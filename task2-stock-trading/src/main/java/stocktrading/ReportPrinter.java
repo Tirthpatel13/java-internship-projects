@@ -62,7 +62,9 @@ public final class ReportPrinter {
         StringBuilder sb = new StringBuilder();
         sb.append(title("PORTFOLIO - " + user.getName() + " (day " + market.getDay() + ")", 82));
         if (p.isEmpty()) {
-            sb.append("You don't own any shares yet.\n");
+            sb.append(p.getTransactions().isEmpty()
+                    ? "You don't own any shares yet.\n"
+                    : "You don't own any shares right now.\n");
         } else {
             String row = "%-6s %6s %12s %12s %14s %13s %8s%n";
             sb.append(String.format(Locale.US, row, "Symbol", "Qty", "Avg cost", "Price", "Value", "P/L", "P/L%"));

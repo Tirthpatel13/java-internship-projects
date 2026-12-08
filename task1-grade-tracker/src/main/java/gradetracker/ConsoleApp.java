@@ -2,6 +2,7 @@ package gradetracker;
 
 import java.io.PrintStream;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -122,13 +123,13 @@ public class ConsoleApp {
         String action = readLine("Type a new score, or 'd' to delete it: ").trim();
         if (action.equalsIgnoreCase("d")) {
             double removed = s.removeScore(position - 1);
-            out.println("Deleted score " + removed + ".");
+            out.println(String.format(Locale.US, "Deleted score %.2f.", removed));
             return;
         }
         Double score = parseScore(action);
         if (score != null) {
             s.updateScore(position - 1, score);
-            out.println("Score " + position + " updated to " + score + ".");
+            out.println(String.format(Locale.US, "Score %d updated to %.2f.", position, score));
         }
     }
 

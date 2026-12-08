@@ -55,6 +55,18 @@ class ConsoleAppTest {
     }
 
     @Test
+    void showsScoresWithTwoDecimalsAndNoSupportLineForOneStudent() {
+        GradeManager manager = new GradeManager();
+        manager.addStudent("Ravi").addScore(50);
+
+        String output = run(manager, "3\n1\n1\n55\n9\n0\n");
+
+        assertTrue(output.contains("Score 1 updated to 55.00."));
+        assertTrue(output.contains("Top student     : Ravi"));
+        assertFalse(output.contains("Needs support"));
+    }
+
+    @Test
     void removesStudentAfterConfirmation() {
         GradeManager manager = new GradeManager();
         manager.addStudent("Meera");

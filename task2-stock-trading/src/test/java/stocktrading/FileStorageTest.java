@@ -96,6 +96,20 @@ class FileStorageTest {
 
         StorageException e = assertThrows(StorageException.class, () -> storage.load(new Random()));
         assertTrue(e.getMessage().startsWith("Saved data is damaged"));
+        assertTrue(e.getMessage().contains("account.txt line 1"), e.getMessage());
+        assertTrue(e.getMessage().contains("a number was expected"), e.getMessage());
+    }
+
+    @Test
+    void backsUpDamagedFiles() {
+        Path data = dir.resolve("data");
+        FileStorage storage = new FileStorage(data);
+        storage.save(Market.withSampleStocks(new Random(1)), new User("Asha", Money.of("100")));
+
+        assertEquals(2, storage.backupDamagedFiles().size());
+        assertFalse(storage.hasSavedSession());
+        assertTrue(Files.exists(data.resolve("market.txt.bak")));
+        assertTrue(Files.exists(data.resolve("account.txt.bak")));
     }
 
     @Test
